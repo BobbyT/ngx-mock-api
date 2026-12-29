@@ -3,23 +3,23 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "ng-mock-api": {
+    "ngx-mock-api": {
       "projectType": "library",
-      "root": "projects/ng-mock-api",
-      "sourceRoot": "projects/ng-mock-api/src",
+      "root": "projects/ngx-mock-api",
+      "sourceRoot": "projects/ngx-mock-api/src",
       "prefix": "lib",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:ng-packagr",
           "options": {
-            "project": "projects/ng-mock-api/ng-package.json"
+            "project": "projects/ngx-mock-api/ng-package.json"
           },
           "configurations": {
             "production": {
-              "tsConfig": "projects/ng-mock-api/tsconfig.lib.prod.json"
+              "tsConfig": "projects/ngx-mock-api/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/ng-mock-api/tsconfig.lib.json"
+              "tsConfig": "projects/ngx-mock-api/tsconfig.lib.json"
             }
           },
           "defaultConfiguration": "production"

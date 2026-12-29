@@ -1,4 +1,4 @@
-# NgMockApi
+# NgxMockApi
 
 ## Requirements
 

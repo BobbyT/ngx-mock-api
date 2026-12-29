@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideMockApi } from 'ng-mock-api';
+import { provideMockApi } from 'ngx-mock-api';
 import { firstValueFrom } from 'rxjs';
 import { AppComponent } from './app.component';
 import { AppService } from './app.service';

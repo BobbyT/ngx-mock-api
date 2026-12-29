@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpStatusCode } from "@angular/common/http";
 import { Injectable, inject, numberAttribute } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import { MockApi, MockHttpRequest, MockGet, MockHttpReq, MockPathParam } from "ng-mock-api";
+import { MockApi, MockHttpRequest, MockGet, MockHttpReq, MockPathParam } from "ngx-mock-api";
 
 
 // injected instance call

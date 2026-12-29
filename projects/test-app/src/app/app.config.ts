@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { mockApiInterceptor } from '../../../ng-mock-api/src/lib';
+import { mockApiInterceptor } from '../../../ngx-mock-api/src/lib';
 import { routes } from './app.routes';
 import './mock-api';
 

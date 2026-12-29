@@ -6,7 +6,7 @@ import { PARAMS_METADATA_KEY, ParamMetdata } from './ng-mock.decorator';
 import { MockHttpRequest } from './ng-mock.http-request';
 
 @Injectable()
-export class NgMockApiInterceptor implements HttpInterceptor {
+export class NgxMockApiInterceptor implements HttpInterceptor {
 
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         return matchReqUrlWithMockApi(req, next.handle)
