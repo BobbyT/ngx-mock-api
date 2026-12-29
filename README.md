@@ -27,6 +27,20 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
+Or use `provideMockApi()` next to `provideHttpClient()`:
+```TS
+providers: [
+    provideHttpClient(),
+    provideMockApi(),
+]
+```
+
+## Url Matching
+- Only the path of a request is matched. The origin is ignored, so `@MockApi('/api/users')` also handles `https://example.com/api/users`.
+- Query params can be passed with `params` or written in the url.
+- Path params are url-decoded.
+- Classes with `@Injectable` must be provided, injection errors are passed to the caller. Classes without `@Injectable` are called without an instance, so they can't use fields.
+
 ## Define Mock Api
 mock-api
 ```TS

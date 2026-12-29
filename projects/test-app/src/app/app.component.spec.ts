@@ -1,10 +1,16 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideMockApi } from 'ng-mock-api';
+import { firstValueFrom } from 'rxjs';
 import { AppComponent } from './app.component';
+import { AppService } from './app.service';
+import './mock-api';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      providers: [provideHttpClient(), provideMockApi()],
     }).compileComponents();
   });
 
@@ -20,10 +26,11 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('test-app');
   });
 
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, test-app');
+  it('should receive mocked data', async () => {
+    const service = TestBed.inject(AppService);
+
+    expect(await firstValueFrom(service.getUsers('asf'))).toEqual([100, 200, 300, 'asf']);
+    expect(await firstValueFrom(service.getUser(100, true))).toEqual({ id: '100', features: [1, 2, 3, 4] });
+    await expect(firstValueFrom(service.getRights())).rejects.toMatchObject({ status: 404 });
   });
 });

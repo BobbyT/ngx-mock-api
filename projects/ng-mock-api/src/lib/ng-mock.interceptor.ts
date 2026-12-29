@@ -1,8 +1,7 @@
-import { HTTP_INTERCEPTORS, HttpEvent, HttpHandler, HttpHandlerFn, HttpInterceptor, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpEvent, HttpHandler, HttpHandlerFn, HttpInterceptor, HttpRequest, HttpResponse, withInterceptors } from '@angular/common/http';
 import { Injectable, inject, makeEnvironmentProviders } from '@angular/core';
-import { match } from 'path-to-regexp';
 import { Observable, from, map, of, switchMap } from 'rxjs';
-import { MethodPoolType, methodPool } from './helpers';
+import { MethodPoolType, getQueryParams, getUrlPath, methodPool } from './helpers';
 import { PARAMS_METADATA_KEY, ParamMetdata } from './ng-mock.decorator';
 import { MockHttpRequest } from './ng-mock.http-request';
 
@@ -15,11 +14,8 @@ export class NgMockApiInterceptor implements HttpInterceptor {
 }
 
 export function provideMockApi() {
-    return makeEnvironmentProviders([{
-        provide: HTTP_INTERCEPTORS,
-        useClass: NgMockApiInterceptor,
-        multi: true
-    }])
+    // Registered as a functional interceptor, so a plain provideHttpClient() picks it up.
+    return makeEnvironmentProviders(withInterceptors([mockApiInterceptor]).ɵproviders)
 }
 
 export function mockApiInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
@@ -47,11 +43,11 @@ function matchUrlToMethod(req: HttpRequest<any>) {
     let foundMethod: MethodPoolType | null = null;
     const methods = methodPool.filter(mp => mp.method === req.method)
 
+    const urlPath = getUrlPath(req.url)
     let pathParams: any = {}
 
     for (const method of methods) {
-        const matchUrl = match(method.path)
-        const isMatch = matchUrl(req.url)
+        const isMatch = method.matchPath?.(urlPath)
 
         if (isMatch) {
             foundMethod = method
@@ -64,7 +60,6 @@ function matchUrlToMethod(req: HttpRequest<any>) {
 }
 
 function getTargetParams(method: MethodPoolType, req: HttpRequest<any>, pathParams: Record<string, string>) {
-    const pathKeys = method.regexp.exec(req.url)
     const fnParams: any[] = []
     const paramsMetadata: ParamMetdata[] = Reflect.getMetadata(PARAMS_METADATA_KEY, method.target.constructor, method.propertyKey)
 
@@ -75,14 +70,10 @@ function getTargetParams(method: MethodPoolType, req: HttpRequest<any>, pathPara
                 value = req.body;
                 break;
             case 'PATH':
-                const keyIndex = method.keys.findIndex(x => x.name === arg.name)
-                if (pathKeys && keyIndex !== -1) {
-                    const offsetIndex = keyIndex + 1
-                    value = pathKeys[offsetIndex];
-                }
+                value = pathParams[arg.name]
                 break;
             case 'QUERY':
-                value = req.params.get(arg.name)
+                value = getQueryParams(req).get(arg.name)
                 break;
             case 'REQUEST':
                 value = new MockHttpRequest(req, pathParams)
@@ -96,13 +87,12 @@ function getTargetParams(method: MethodPoolType, req: HttpRequest<any>, pathPara
 }
 
 function callTargetFn(method: MethodPoolType, fnParams: any[]) {
-    let instance: any = method.target;
-    let status = method.statusCode;
+    const status = method.statusCode;
 
-    try {
-        instance = inject(method.classTarget)
-    } catch { }
-
+    // Classes without @Injectable are called on their prototype. For all others,
+    // a missing provider or a failing constructor must surface as an error.
+    const isInjectable = Object.prototype.hasOwnProperty.call(method.classTarget, 'ɵprov')
+    const instance: any = inject(method.classTarget, { optional: !isInjectable }) ?? method.target
 
     return of(true)
         .pipe(

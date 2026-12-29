@@ -1,4 +1,4 @@
-import { pathToRegexp } from "path-to-regexp";
+import { match } from "path-to-regexp";
 import "reflect-metadata";
 import { methodPool } from "./helpers";
 
@@ -28,12 +28,10 @@ export function MockApi(path: string): ClassDecorator {
             .forEach(method => {
                 let fullPath = method.path ? path + '/' + method.path : path
                 fullPath = fullPath.replace(/\/\//, '/')
-                const regexp = pathToRegexp(fullPath)
 
                 method.rootPath = path
                 method.path = fullPath
-                method.regexp = regexp
-                method.keys = regexp.keys
+                method.matchPath = match(fullPath)
                 method.classTarget = target
 
             })
@@ -54,8 +52,7 @@ function createHttpMethod(method: MockHttpMethod, path: string, statusCode: numb
             classTarget: null,
             propertyKey,
             descriptor,
-            regexp: {} as any,
-            keys: []
+            matchPath: null
         })
     }
 }

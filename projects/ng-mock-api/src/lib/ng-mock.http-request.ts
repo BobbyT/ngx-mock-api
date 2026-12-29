@@ -1,4 +1,5 @@
 import { HttpRequest } from "@angular/common/http";
+import { getQueryParams } from "./helpers";
 
 export class MockHttpRequest {
 
@@ -7,7 +8,7 @@ export class MockHttpRequest {
     path: Record<string, string>
 
     get params() {
-        return this.originalRequest.params
+        return getQueryParams(this.originalRequest)
     }
 
     get body() {

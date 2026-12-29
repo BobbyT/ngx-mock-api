@@ -3,5 +3,9 @@
   "dest": "../../dist/ng-mock-api",
   "lib": {
     "entryFile": "src/public-api.ts"
-  }
+  },
+  "allowedNonPeerDependencies": [
+    "path-to-regexp",
+    "reflect-metadata"
+  ]
 }
