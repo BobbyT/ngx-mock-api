@@ -1,5 +1,19 @@
 # NgMockApi
 
+## Requirements
+
+- Angular 18, 19, 20, 21 or 22
+- RxJS 7.4 or later (7.x)
+- `experimentalDecorators` enabled in your app's `tsconfig.json`, because the library uses parameter decorators such as `@MockPathParam`:
+
+```JSON
+{
+  "compilerOptions": {
+    "experimentalDecorators": true
+  }
+}
+```
+
 ## Decorators
 
 - `@MockApi(path: string)`
@@ -8,6 +22,7 @@
 - `@MockPut(path: string, status: number)`
 - `@MockPatch(path: string, status: number)`
 - `@MockDelete(path: string, status: number)`
+- `@MockQuery(path: string, status: number)`, for the HTTP method `QUERY`. For query string params use `@MockQueryParam`
 - `@MockPathParam(name: string, transform?: (v: any) => any)`
 - `@MockQueryParam(name: string, options?: MockParamOptions)`
 - `@MockBodyParam()`

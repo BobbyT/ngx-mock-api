@@ -2,7 +2,7 @@ import { match } from "path-to-regexp";
 import "reflect-metadata";
 import { methodPool } from "./helpers";
 
-type MockHttpMethod = 'GET' | 'POST' | 'DELETE' | 'PUT' | 'PATCH'
+type MockHttpMethod = 'GET' | 'POST' | 'DELETE' | 'PUT' | 'PATCH' | 'QUERY'
 type MockHttpParamType = 'PATH' | 'QUERY' | 'BODY' | 'REQUEST'
 
 export type ParamMetdata = {
@@ -81,3 +81,4 @@ export const MockPost = (path: string, status = 201) => createHttpMethod("POST",
 export const MockPut = (path: string, status = 200) => createHttpMethod("PUT", path, status)
 export const MockPatch = (path: string, status = 200) => createHttpMethod("PATCH", path, status)
 export const MockDelete = (path: string, status = 204) => createHttpMethod("DELETE", path, status)
+export const MockQuery = (path: string, status = 200) => createHttpMethod("QUERY", path, status)
