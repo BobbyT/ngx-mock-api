@@ -1,5 +1,13 @@
 # NgxMockApi
 
+Mock your backend inside an Angular app with decorators. Matching `HttpClient` requests are answered by your mock classes, all others go to the real backend.
+
+## Install
+
+```bash
+npm install ngx-mock-api
+```
+
 ## Requirements
 
 - Angular 18, 19, 20, 21 or 22
@@ -30,24 +38,72 @@
 
 
 ## Import Providers
-app.config 
+`src/app/app.config.ts`
 ```TS
+import { provideHttpClient } from '@angular/common/http';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideMockApi } from 'ngx-mock-api';
+import { routes } from './app.routes';
 import './mock-api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(withInterceptors([mockApiInterceptor])),
+    provideHttpClient(),
+    provideMockApi(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes)],
 };
 ```
 
-Or use `provideMockApi()` next to `provideHttpClient()`:
+The `./mock-api` import registers your mock classes. Without it, no request is mocked.
+
+To control the order of your interceptors, use `mockApiInterceptor` instead of `provideMockApi()`:
 ```TS
+provideHttpClient(withInterceptors([authInterceptor, mockApiInterceptor]))
+```
+
+## Use Mocks Only in Development
+The setup above also mocks requests in production. To keep the mocks and this library out of your production build, put them in a file that is replaced there.
+
+`src/app/mock-providers.ts`
+```TS
+import { EnvironmentProviders } from '@angular/core';
+import { provideMockApi } from 'ngx-mock-api';
+import './mock-api';
+
+export const mockProviders: EnvironmentProviders[] = [provideMockApi()];
+```
+
+`src/app/mock-providers.prod.ts`
+```TS
+import { EnvironmentProviders } from '@angular/core';
+
+export const mockProviders: EnvironmentProviders[] = [];
+```
+
+In `app.config.ts`, remove the `./mock-api` and `ngx-mock-api` imports and use `...mockProviders` in place of `provideMockApi()`:
+```TS
+import { mockProviders } from './mock-providers';
+
 providers: [
     provideHttpClient(),
-    provideMockApi(),
+    ...mockProviders,
 ]
+```
+
+Then replace the file in the `production` configuration of the `build` target in `angular.json`:
+```JSON
+"configurations": {
+  "production": {
+    "fileReplacements": [
+      {
+        "replace": "src/app/mock-providers.ts",
+        "with": "src/app/mock-providers.prod.ts"
+      }
+    ]
+  }
+}
 ```
 
 ## Url Matching
@@ -57,8 +113,13 @@ providers: [
 - Classes with `@Injectable` must be provided, injection errors are passed to the caller. Classes without `@Injectable` are called without an instance, so they can't use fields.
 
 ## Define Mock Api
-mock-api
+`src/app/mock-api.ts`
 ```TS
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { Injectable, inject, numberAttribute } from '@angular/core';
+import { MockApi, MockGet, MockHttpReq, MockHttpRequest, MockPathParam } from 'ngx-mock-api';
+import { firstValueFrom } from 'rxjs';
+
 // injected instance call
 @MockApi('/api/users')
 @Injectable({ providedIn: 'root' })
@@ -112,4 +173,15 @@ export class MockRightsApi {
 
 }
 
+```
+
+## "Not ESM" Build Warnings
+`ng build` warns that `path-to-regexp` and `reflect-metadata` are not ESM. The warnings are harmless. To hide them, add both packages to the `build` options in `angular.json`:
+```JSON
+"options": {
+  "allowedCommonJsDependencies": [
+    "path-to-regexp",
+    "reflect-metadata"
+  ]
+}
 ```

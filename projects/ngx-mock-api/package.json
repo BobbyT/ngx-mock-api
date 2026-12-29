@@ -1,7 +1,29 @@
 {
   "name": "ngx-mock-api",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Mock your backend inside an Angular app with decorators, using an HttpClient interceptor.",
+  "keywords": [
+    "angular",
+    "mock",
+    "mock-api",
+    "mock-backend",
+    "http",
+    "httpclient",
+    "interceptor",
+    "decorators",
+    "testing"
+  ],
+  "author": "BobbyT",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BobbyT/ngx-mock-api.git",
+    "directory": "projects/ngx-mock-api"
+  },
+  "homepage": "https://github.com/BobbyT/ngx-mock-api#readme",
+  "bugs": {
+    "url": "https://github.com/BobbyT/ngx-mock-api/issues"
+  },
   "peerDependencies": {
     "@angular/common": ">=18.0.0 <23.0.0",
     "@angular/core": ">=18.0.0 <23.0.0",
