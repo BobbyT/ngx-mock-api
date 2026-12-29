@@ -41,7 +41,7 @@ npm install ngx-mock-api
 `src/app/app.config.ts`
 ```TS
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideMockApi } from 'ngx-mock-api';
 import { routes } from './app.routes';
@@ -51,7 +51,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideHttpClient(),
     provideMockApi(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes)],
 };
 ```
