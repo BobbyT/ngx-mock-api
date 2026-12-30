@@ -104,11 +104,11 @@ describe('Test mock class creation', () => {
     beforeEach(() => setup(provideHttpClient(withInterceptors([mockApiInterceptor]))))
 
     it('should surface a missing dependency', async () => {
-        await expect(get('/api/test-broken-dependency')).rejects.toThrow(/No provider for NotProvided/)
+        await expect(get('/api/test-broken-dependency')).rejects.toThrow(/No provider (found )?for `?NotProvided/)
     })
 
     it('should surface an injectable that is not provided', async () => {
-        await expect(get('/api/test-not-provided')).rejects.toThrow(/No provider for/)
+        await expect(get('/api/test-not-provided')).rejects.toThrow(/No provider (found )?for/)
     })
 
     it('should still call classes without @Injectable', async () => {

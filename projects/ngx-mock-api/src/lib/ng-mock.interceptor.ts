@@ -99,7 +99,7 @@ function callTargetFn(method: MethodPoolType, fnParams: any[]) {
             switchMap(
                 () => {
                     const rawResult = instance[method.propertyKey](...fnParams)
-                    const wrappedResult = rawResult instanceof Promise
+                    const wrappedResult = typeof rawResult?.then === 'function'
                         ? from(rawResult)
                         : rawResult instanceof Observable
                             ? rawResult
