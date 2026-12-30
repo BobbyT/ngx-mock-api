@@ -174,13 +174,12 @@ export class MockRightsApi {
 
 ```
 
-## "Not ESM" Build Warnings
-`ng build` warns that `path-to-regexp` and `reflect-metadata` are not ESM. The warnings are harmless. To hide them, add both packages to the `build` options in `angular.json`:
+## "Not ESM" Build Warning
+`ng build` warns that `path-to-regexp` is not ESM. The warning is harmless. To hide it, add the package to the `build` options in `angular.json`:
 ```JSON
 "options": {
   "allowedCommonJsDependencies": [
-    "path-to-regexp",
-    "reflect-metadata"
+    "path-to-regexp"
   ]
 }
 ```

@@ -2,8 +2,8 @@ import { HttpEvent, HttpHandler, HttpHandlerFn, HttpInterceptor, HttpRequest, Ht
 import { Injectable, inject, makeEnvironmentProviders } from '@angular/core';
 import { Observable, from, map, of, switchMap } from 'rxjs';
 import { MethodPoolType, getQueryParams, getUrlPath, methodPool } from './helpers';
-import { PARAMS_METADATA_KEY, ParamMetdata } from './ng-mock.decorator';
 import { MockHttpRequest } from './ng-mock.http-request';
+import { getMethodParams } from './params-store';
 
 @Injectable()
 export class NgxMockApiInterceptor implements HttpInterceptor {
@@ -61,7 +61,7 @@ function matchUrlToMethod(req: HttpRequest<any>) {
 
 function getTargetParams(method: MethodPoolType, req: HttpRequest<any>, pathParams: Record<string, string>) {
     const fnParams: any[] = []
-    const paramsMetadata: ParamMetdata[] = Reflect.getMetadata(PARAMS_METADATA_KEY, method.target.constructor, method.propertyKey)
+    const paramsMetadata = getMethodParams(method.target.constructor, method.propertyKey)
 
     paramsMetadata.forEach(arg => {
         let value;

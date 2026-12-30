@@ -1,6 +1,6 @@
 import { match } from "path-to-regexp";
-import "reflect-metadata";
 import { methodPool } from "./helpers";
+import { addMethodParam } from "./params-store";
 
 type MockHttpMethod = 'GET' | 'POST' | 'DELETE' | 'PUT' | 'PATCH' | 'QUERY'
 type MockHttpParamType = 'PATH' | 'QUERY' | 'BODY' | 'REQUEST'
@@ -9,7 +9,7 @@ export type ParamMetdata = {
     name: string,
     index: number,
     paramType: MockHttpParamType,
-    transform: (value: any) => any,
+    transform?: (value: any) => any,
     optional: boolean
 }
 
@@ -17,8 +17,6 @@ export type MockParamOptions = {
     transform?: (value: any) => any,
     optional?: boolean
 }
-
-export const PARAMS_METADATA_KEY = 'ngMockApiParamsMetadataKey__'
 
 export function MockApi(path: string): ClassDecorator {
     return (target: any) => {
@@ -41,9 +39,6 @@ export function MockApi(path: string): ClassDecorator {
 function createHttpMethod(method: MockHttpMethod, path: string, statusCode: number): MethodDecorator {
     return (target: any, propertyKey: any, descriptor: any) => {
 
-        const params = Reflect.getMetadata(PARAMS_METADATA_KEY, target.constructor, propertyKey)
-        !params && Reflect.defineMetadata(PARAMS_METADATA_KEY, [], target.constructor, propertyKey);
-
         methodPool.push({
             method,
             statusCode,
@@ -62,11 +57,7 @@ function createHttpParam(paramType: MockHttpParamType, name: string, options?: M
 
         const { transform, optional } = options ?? { transform: undefined, optional: false }
 
-        const params = Reflect.getMetadata(PARAMS_METADATA_KEY, target.constructor, propertyKey) || [];
-
-        const mergedParams = [...params, { name, paramType, index, transform, optional: !!optional }]
-
-        Reflect.defineMetadata(PARAMS_METADATA_KEY, mergedParams, target.constructor, propertyKey);
+        addMethodParam(target.constructor, propertyKey, { name, paramType, index, transform, optional: !!optional })
     }
 
 }
