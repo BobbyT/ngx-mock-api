@@ -30,7 +30,7 @@
     "rxjs": "^7.4.0"
   },
   "dependencies": {
-    "path-to-regexp": "^7.1.0",
+    "path-to-regexp": "^8.4.2",
     "reflect-metadata": "^0.2.2",
     "tslib": "^2.3.0"
   },
